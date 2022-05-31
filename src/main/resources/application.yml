@@ -1,0 +1,12 @@
+source:
+  directory: C:/Workspace/QuickApp/qa-engine/repo/gradle-java8-spring
+#  git-template:
+#    url: https://github.com/folfix/quick-app-templates.git
+#    sub-dir: gradle-java8-spring
+#    tmp-directory: tmp
+
+target:
+  tmp-directory: "tmpRepo"
+  name: "project"
+  destination: "target"
+

@@ -1,0 +1,7 @@
+source:
+  directory: test-templates/maven-java8-spring
+
+target:
+  tmp-directory: "tmpRepo"
+  name: "project"
+  destination: "target"

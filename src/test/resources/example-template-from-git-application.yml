@@ -1,0 +1,10 @@
+source:
+  git-template:
+    url: https://github.com/folfix/quick-app-templates.git
+    sub-dir: example-template
+    tmp-directory: tmp
+
+target:
+  tmp-directory: "tmpRepo"
+  name: "project"
+  destination: "target"

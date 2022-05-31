@@ -1,0 +1,7 @@
+source:
+  directory: test-templates/example-template
+
+target:
+  tmp-directory: "tmpRepo"
+  name: "project"
+  destination: "target"

@@ -1,0 +1,7 @@
+{
+  "service-name": "test-service",
+  "spring-boot-version": "2.0.0.0",
+  "java-package-group": "com.test.app",
+  "example-variable": "This is example",
+  "example-variable-with-default": "This is example with default value"
+}
