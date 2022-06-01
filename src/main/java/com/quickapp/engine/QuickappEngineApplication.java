@@ -35,7 +35,7 @@ public class QuickappEngineApplication {
                             cmd.getOptionValue("properties"),
                             cmd.getOptionValue("parameters"));
         } catch (ParseException e) {
-            log.error("Error during parsing. Cause: {}", e.getMessage(), e);
+            log.error("Error during parsing. Cause: {}", e.getMessage());
             formatter.printHelp("utility-name", options);
             System.exit(1);
         }

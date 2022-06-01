@@ -71,7 +71,7 @@ class QuickappEngineApplicationTest {
         List<String> zippedFiles = Archive.listFiles(PROJECT_ZIP_FILE);
 
         // then
-        assertThat(zippedFiles).containsExactlyElementsOf(EXAMPLE_TEMPLATE_FIELS);
+        assertThat(zippedFiles).hasSameElementsAs(EXAMPLE_TEMPLATE_FIELS);
     }
 
     @Test
@@ -86,7 +86,7 @@ class QuickappEngineApplicationTest {
         List<String> zippedFiles = Archive.listFiles(PROJECT_ZIP_FILE);
 
         // then
-        assertThat(zippedFiles).containsExactlyElementsOf(EXAMPLE_TEMPLATE_FIELS);
+        assertThat(zippedFiles).hasSameElementsAs(EXAMPLE_TEMPLATE_FIELS);
     }
 
     @Test
@@ -104,7 +104,7 @@ class QuickappEngineApplicationTest {
         // then
         LinkedList<String> copied = new LinkedList<>(GRADLE_EXPECTED_FILES);
         copied.remove(".gitignore"); // gradle does not move .gitignore to build directory
-        assertThat(zippedFiles).containsExactlyElementsOf(copied);
+        assertThat(zippedFiles).hasSameElementsAs(copied);
     }
 
     @Test
@@ -119,7 +119,7 @@ class QuickappEngineApplicationTest {
         List<String> zippedFiles = Archive.listFiles(PROJECT_ZIP_FILE);
 
         // then
-        assertThat(zippedFiles).containsExactlyElementsOf(GRADLE_EXPECTED_FILES);
+        assertThat(zippedFiles).hasSameElementsAs(GRADLE_EXPECTED_FILES);
     }
 
     @Test
@@ -137,7 +137,7 @@ class QuickappEngineApplicationTest {
         // then
         LinkedList<String> copied = new LinkedList<>(MAVEN_EXPECTED_FILES);
         copied.remove(".gitignore"); // gradle does not move .gitignore to build directory
-        assertThat(zippedFiles).containsExactlyElementsOf(copied);
+        assertThat(zippedFiles).hasSameElementsAs(copied);
     }
 
     @Test
@@ -152,6 +152,6 @@ class QuickappEngineApplicationTest {
         List<String> zippedFiles = Archive.listFiles(PROJECT_ZIP_FILE);
 
         // then
-        assertThat(zippedFiles).containsExactlyElementsOf(MAVEN_EXPECTED_FILES);
+        assertThat(zippedFiles).hasSameElementsAs(MAVEN_EXPECTED_FILES);
     }
 }
