@@ -1,0 +1,22 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: {{service-name}}
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    cert-manager.io/issuer: letsencrypt-staging
+    ingress.kubernetes.io/auth-type: "basic"
+    ingress.kubernetes.io/auth-secret: "basic-auth-credentials"
+spec:
+  tls:
+    - hosts:
+        - {{service-name}}.staging.solidify.pl
+      secretName: {{service-name}}-tls
+  rules:
+    - host: {{service-name}}.staging.solidify.pl
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: {{service-name}}
+              servicePort: 8080

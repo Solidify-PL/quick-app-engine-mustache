@@ -1,0 +1,25 @@
+{
+  "name": "React, TypeScript, NPM",
+  "description": "Frontend project based on React",
+  "tags": ["frontend", "npm", "react", "typescript"],
+  "variables": [
+    {
+      "id": "service-name",
+      "name": "Service name",
+      "description": "Name of service used in package.json"
+    }
+  ],
+  "pathsOverrides": [
+    {
+      "fromVariable": "service-name"
+    }
+  ],
+  "justCopy": [
+    ".gitignore",
+    "docker/nginx.conf",
+    "docker/Dockerfile",
+    "Jenkinsfile",
+    "README.md",
+    "tsconfig.json"
+  ]
+}

@@ -1,0 +1,6 @@
+@Library('CIDD') _
+
+autoPipeline(
+    longTestingEnabled: false,
+    contractTestingEnabled: false
+)
