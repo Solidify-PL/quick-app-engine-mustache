@@ -1,6 +1,0 @@
-opentracing:
-  jaeger:
-    enabled: true
-    udp-sender:
-      host: ${JAEGER_HOST}
-      port: ${JAEGER_PORT}

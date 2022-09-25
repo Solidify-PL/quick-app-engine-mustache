@@ -1,6 +1,0 @@
-@Library('CIDD') _
-
-autoPipeline(
-    contractTestingEnabled: false,
-    staticCodeAnalysisEnabled: false
-)
