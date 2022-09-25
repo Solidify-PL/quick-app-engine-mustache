@@ -1,11 +1,16 @@
 package com.rhizomind.quickapp.mustache;
 
 import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.Callable;
 
-@CommandLine.Command(
+@Command(
         name = "checksum",
         mixinStandardHelpOptions = true,
         version = "checksum 4.0",
@@ -13,18 +18,31 @@ import java.util.concurrent.Callable;
 )
 public class MustacheCli implements Callable<Integer> {
 
-    @CommandLine.Parameters(index = "0", description = "location of the template")
+    @Parameters(index = "0", description = "location of the template")
     private File input;
 
-    @CommandLine.Option(names = {"-o", "--output"}, description = "Output directory (Workdir by default) ")
+    @Option(names = {"-o", "--output"}, description = "Output directory (Workdir by default) ")
     private File output;
 
-    @CommandLine.Option(names = {"-p", "--parameters"}, description = "Parameters yaml ")
+    @Option(names = {"-p", "--parameters"}, description = "Parameters yaml ")
     private File parameters;
+
+    @Option(names = {"-f", "--force"}, description = "Rewrite output", defaultValue = "false")
+    private boolean rewrite;
 
     @Override
     public Integer call() throws Exception {
+        MustacheTaskParameters parameters = new MustacheTaskParameters(
+                input,
+                rewrite,
+                output,
+                loadMapParameters(this.parameters)
+        );
         return 0;
+    }
+
+    private Map<String, String> loadMapParameters(File parameters) {
+        return new HashMap<>();
     }
 
     // this example implements Callable, so parsing, error handling and handling user
