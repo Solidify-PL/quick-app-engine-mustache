@@ -4,13 +4,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import static java.nio.file.Files.createTempDirectory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,14 +22,14 @@ public class TemplateProcessorTest {
     private Path inputDirectory;
     private Path outputDirectory;
     private Path firstLevelFile;
+    private Path firstLevelFile2;
     private Path firstLevelDir;
+    private Path firstLevelDir2;
     private Path secondLevelFile;
     private Path secondLevelFile2;
-    private Map<String, String> parameters;
-    private Path firstLevelDir2;
 
     private TemplateProcessor templateProcessor;
-    private Path firstLevelFile2;
+    private Map<String, String> parameters;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -50,7 +51,65 @@ public class TemplateProcessorTest {
 
         outputDirectory = createTempDirectory("mustache-output");
 
-        templateProcessor = new TemplateProcessor();
+        templateProcessor = new TemplateProcessor(
+                Manifest.builder()
+                        .excludeFromProcessingRegexp(".*unprocessed.*")
+                        .build()
+        );
+    }
+
+    @AfterEach
+    public void afterAll(){
+        deleteDirectory(inputDirectory.toFile());
+        deleteDirectory(outputDirectory.toFile());
+    }
+
+    @Test
+    public void shouldCopyLevel1Files() throws IOException {
+        var outputDirectory = createTempDirectory("mustache-output");
+
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+
+        assertTrue(new File(outputDirectory.toFile(), firstLevelFile.toFile().getName()).exists());
+    }
+
+    @Test
+    public void shouldCopyLevel2Files() throws IOException {
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+
+        assertTrue(new File(firstLevelDir.toFile(), secondLevelFile.toFile().getName()).exists());
+    }
+
+    @Test
+    public void shouldCopyParameterizedPath() throws IOException {
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+
+        File file = new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt");
+
+        assertTrue(file.exists());
+        assertTrue(file.isFile());
+    }
+
+    @Test
+    public void shouldProcessTemplatedFiles() throws IOException {
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+
+        assertEquals(
+                "123-com.rhizomind.qa-456",
+                Files.readString(new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt").toPath())
+        );
+    }
+
+    @Test
+    void shouldExcludeFileFromProcessingBasedOnRegex() throws IOException {
+        HashSet<String> result = new HashSet<>();
+        result.add("test2-unprocessed\\.txt");
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+
+        assertEquals(
+                "123-{{parameter}}-456",
+                Files.readString(new File(outputDirectory.toFile() + "/test2-unprocessed.txt").toPath())
+        );
     }
 
     private Path createFile(File parent, String name, byte[] content) throws IOException {
@@ -64,60 +123,6 @@ public class TemplateProcessorTest {
         }
 
         return result;
-    }
-
-    @AfterEach
-    public void afterAll(){
-        deleteDirectory(inputDirectory.toFile());
-        deleteDirectory(outputDirectory.toFile());
-    }
-
-    @Test
-    public void shouldCopyLevel1Files() throws IOException {
-        var outputDirectory = createTempDirectory("mustache-output");
-
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters, new HashSet<>());
-
-        assertTrue(new File(outputDirectory.toFile(), firstLevelFile.toFile().getName()).exists());
-    }
-
-    @Test
-    public void shouldCopyLevel2Files() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters, new HashSet<>());
-
-        assertTrue(new File(firstLevelDir.toFile(), secondLevelFile.toFile().getName()).exists());
-    }
-
-    @Test
-    public void shouldCopyParameterizedPath() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters, new HashSet<>());
-
-        File file = new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt");
-
-        assertTrue(file.exists());
-        assertTrue(file.isFile());
-    }
-
-    @Test
-    public void shouldProcessTemplatedFiles() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters, new HashSet<>());
-
-        assertEquals(
-                "123-com.rhizomind.qa-456",
-                Files.readString(new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt").toPath())
-        );
-    }
-
-    @Test
-    void shouldExcludeFileFromProcessingBasedOnRegex() throws IOException {
-        HashSet<String> result = new HashSet<>();
-        result.add("test2-unprocessed\\.txt");
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters, result);
-
-        assertEquals(
-                "123-{{parameter}}-456",
-                Files.readString(new File(outputDirectory.toFile() + "/test2-unprocessed.txt").toPath())
-        );
     }
 
     boolean deleteDirectory(File directoryToBeDeleted) {

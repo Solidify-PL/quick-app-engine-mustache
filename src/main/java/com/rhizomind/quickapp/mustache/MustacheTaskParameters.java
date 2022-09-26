@@ -1,13 +1,25 @@
 package com.rhizomind.quickapp.mustache;
 
+import lombok.Value;
+
 import java.io.File;
 import java.util.Map;
 
+@Value
 public class MustacheTaskParameters {
-    public MustacheTaskParameters(File input, boolean rewrite, File output, Map<String, String> values) {
+    private final File input;
+    private final boolean rewrite;
+    private final File output;
+    private final Map<String, String> parameters;
 
+    public MustacheTaskParameters(File input, boolean rewrite, File output, Map<String, String> parameters) {
         validateInput(input);
         validateOutput(output, rewrite);
+
+        this.input = input;
+        this.rewrite = rewrite;
+        this.output = output;
+        this.parameters = parameters;
     }
 
     private void validateOutput(File output, boolean rewrite) {
@@ -18,7 +30,7 @@ public class MustacheTaskParameters {
             throw new IllegalArgumentException("output is not a directory");
         }
         if (output.list().length>0 && !rewrite) {
-            throw new IllegalArgumentException("output directory is not output");
+            throw new IllegalArgumentException("output directory is not empty");
         }
     }
 

@@ -15,9 +15,13 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 public class TemplateProcessor {
 
-    private DefaultMustacheFactory mf4Paths = new DefaultMustacheFactory();
-    {
-        mf4Paths.setObjectHandler(new ReflectionObjectHandler() {
+    private final DefaultMustacheFactory mf4Paths = new DefaultMustacheFactory();
+    private final Manifest manifest;
+    private final DefaultMustacheFactory mf4Files = new DefaultMustacheFactory();
+
+    public TemplateProcessor(Manifest manifest) {
+        this.manifest = manifest;
+        this.mf4Paths.setObjectHandler(new ReflectionObjectHandler() {
 
             @Override
             public String stringify(Object object) {
@@ -26,14 +30,13 @@ public class TemplateProcessor {
             }
         });
     }
-    private DefaultMustacheFactory mf4Files = new DefaultMustacheFactory();
 
-    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> parameters, Set<String> excludeFromProcessingRegExs) throws IOException {
+    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> parameters) throws IOException {
         Files.walk(srcBasePath)
                 .filter(item -> !item.equals(srcBasePath))
                 .forEach(srcPath -> {
                     Path destPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
-                    if (matchesAnyOfPatterns(dstBasePath.relativize(destPath).toString(), excludeFromProcessingRegExs)) {
+                    if (matchesAnyOfPatterns(dstBasePath.relativize(destPath).toString(), manifest.getExcludeFromProcessingRegexps())) {
                         copyFile(srcPath, destPath);
                     } else {
                         processFile(srcPath, destPath, parameters);
