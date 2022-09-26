@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
+import java.nio.file.CopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.Map;
 
 import static java.nio.file.Files.createTempDirectory;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TemplateProcessorTest {
@@ -33,25 +35,31 @@ public class TemplateProcessorTest {
 
         firstLevelDir = new File(inputDirectory.toFile(), "level1-directory").toPath();
         firstLevelDir2 = new File(inputDirectory.toFile(), "{{parameter}}").toPath();
-
-        firstLevelFile = new File(inputDirectory.toFile(), "1st-level-file").toPath();
-        secondLevelFile2 = new File(firstLevelDir2.toFile(), "test.txt").toPath();
-        secondLevelFile = new File(
-                firstLevelDir.toFile(),
-                "2nd-level-file"
-        ).toPath();
-
         firstLevelDir.toFile().mkdirs();
         firstLevelDir2.toFile().mkdirs();
 
-        Files.createFile(firstLevelFile);
-        Files.createFile(secondLevelFile2);
-        Files.createFile(secondLevelFile);
+
+        firstLevelFile = createFile(inputDirectory.toFile(), "1st-level-file", null);
+        secondLevelFile2 = createFile(firstLevelDir2.toFile(), "test.txt", "123-{{parameter}}-456".getBytes());
+        secondLevelFile = createFile(firstLevelDir.toFile(), "2nd-level-file", null);
 
         parameters = new HashMap<>();
         parameters.put("parameter", "com.rhizomind.qa");
 
         outputDirectory = createTempDirectory("mustache-output");
+    }
+
+    private Path createFile(File parent, String name, byte[] content) throws IOException {
+        var result = new File(parent, name).toPath();
+        Files.createFile(result);
+
+        if (content != null) {
+            FileOutputStream fileOutputStream = new FileOutputStream(result.toFile());
+            fileOutputStream.write(content);
+            fileOutputStream.close();
+        }
+
+        return result;
     }
 
     @AfterEach
@@ -86,9 +94,19 @@ public class TemplateProcessorTest {
         assertTrue(file.isFile());
     }
 
-    private DefaultMustacheFactory mf = new DefaultMustacheFactory();
+    @Test
+    public void shouldProcessTemplatedFiles() throws IOException {
+        execute(inputDirectory, outputDirectory, parameters);
+
+        assertEquals(
+                "123-com.rhizomind.qa-456",
+                Files.readString(new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt").toPath())
+        );
+    }
+
+    private DefaultMustacheFactory mf4Paths = new DefaultMustacheFactory();
     {
-        mf.setObjectHandler(new ReflectionObjectHandler() {
+        mf4Paths.setObjectHandler(new ReflectionObjectHandler() {
 
             @Override
             public String stringify(Object object) {
@@ -97,14 +115,15 @@ public class TemplateProcessorTest {
             }
         });
     }
+    private DefaultMustacheFactory mf4Files = new DefaultMustacheFactory();
 
     public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> parameters) throws IOException {
         Files.walk(srcBasePath)
                 .filter(item -> !item.equals(srcBasePath))
-                .forEach(srcPath -> copy(
-                        srcPath,
-                        calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath)
-                ));
+                .forEach(srcPath -> {
+                    Path destPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
+                    processFile(srcPath, destPath, parameters);
+                });
     }
 
     private Path calculateDstPath(Path srcBasePath, Path dstBasePath, Map<String, String> parameters, Path srcPath) {
@@ -116,8 +135,7 @@ public class TemplateProcessorTest {
     private String executeMustache(String value, Map<String, String> parameters) {
         var outBaos = new ByteArrayOutputStream();
         var writer = new OutputStreamWriter(outBaos);
-        Mustache mustache = mf.compile(new StringReader(value), "example");
-        Code[] codes = mustache.getCodes();
+        Mustache mustache = mf4Paths.compile(new StringReader(value), "example");
         mustache.execute(writer, parameters);
         try {
             writer.close();
@@ -127,12 +145,21 @@ public class TemplateProcessorTest {
         return new String(outBaos.toByteArray());
     }
 
-    private void copy(Path source, Path dest) {
+    private void processFile(Path source, Path dest, Map<String, String> parameters) {
         try {
-            dest.toFile().mkdirs();
-            Files.copy(source, dest, REPLACE_EXISTING);
+            if (source.toFile().isDirectory()) {
+                return;
+            }
+            File dstFile = dest.toFile();
+            dstFile.getParentFile().mkdirs();
+            dstFile.createNewFile();
+
+            try (FileReader reader = new FileReader(source.toFile()); FileWriter writer = new FileWriter(dstFile)) {
+                Mustache mustache = mf4Files.compile(reader, "example");
+                mustache.execute(writer, parameters);
+            }
         } catch (Exception e) {
-            throw new RuntimeException(e.getMessage(), e);
+            e.printStackTrace();
         }
     }
 
