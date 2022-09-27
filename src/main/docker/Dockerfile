@@ -1,7 +1,8 @@
-FROM openjdk:11.0.3-jdk
+FROM gcr.io/distroless/static-debian11:debug
 
-ADD src/main/scripts/qa-engine.sh /var/lib/qa/bin/qa-engine.sh
-RUN chmod +x /var/lib/qa/bin/qa-engine.sh
+COPY mustache-cli /var/lib/qa/bin/mustache-cli
 
+WORKDIR /var/lib/qa/bin
 
-CMD 'qa-engine.sh'
+ENTRYPOINT ["/var/lib/qa/bin/mustache-cli"]
+CMD ["-o", "/output", "-p", "/input/parameters.yaml", "/input"]

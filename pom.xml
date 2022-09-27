@@ -108,6 +108,9 @@
                 <configuration>
                     <mainClass>com.rhizomind.quickapp.mustache.MustacheCli</mainClass>
                     <imageName>mustache-cli</imageName>
+                    <buildArgs>
+                        <arg>--static</arg>
+                    </buildArgs>
                 </configuration>
             </plugin>
             <plugin>

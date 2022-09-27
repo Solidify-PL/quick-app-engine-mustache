@@ -13,4 +13,22 @@ genericBuildPipeline {
             ]
         }
     }
+
+    stages {
+        _package {
+            dockerBuild {
+                imageName 'qa/qa-engine-mustache'
+                dockerfileLocation './src/main/docker/Dockerfile'
+                contextDir './target'
+            }
+        }
+
+        install {
+            dockerPush {
+                imageName 'qa/qa-engine-mustache'
+                registry 'docker-releases.internal.solidify.pl'
+            }
+        }
+
+    }
 }
