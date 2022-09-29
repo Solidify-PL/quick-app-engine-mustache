@@ -6,25 +6,8 @@ tags:
   - maven,
   - java,
   - spring
-variables:
-  - name: artifactId
-    description: Name of the artifact; name of a .jar file and dockerimage
-    type: scalar
-  - name: groupId
-    defaultValue: com.rhizomind
-    description: groupId
-    type: scalar
-  - name: version
-    defaultValue: 0.1-SNAPSHOT
-    description: version
-    type: scalar
-  - name: space
-    defaultValue: default-space
-    description: Rhizomind platform space name
-    type: scalar
-  - name: java-package
-    defaultValue: com.rhizomind
-    description: package
-    type: scalar
+parameters:
+  defaults: ./defaults.yaml
+  schema: ./schema.json
 excludeFromProcessingRegexps:
   - .*jar

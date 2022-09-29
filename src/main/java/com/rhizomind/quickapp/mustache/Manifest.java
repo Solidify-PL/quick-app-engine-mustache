@@ -19,12 +19,11 @@ public class Manifest {
     private List<String> tags;
     @Singular
     private Set<String> excludeFromProcessingRegexps;
-    @Singular
-    private List<ManifestVariable> variables;
+    private Parameters parameters;
 
     public Manifest() {
         tags = new ArrayList<>();
         excludeFromProcessingRegexps = new HashSet<>();
-        variables = new ArrayList<>();
+        parameters = new Parameters();
     }
 }
