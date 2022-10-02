@@ -35,16 +35,30 @@ public class TemplateProcessor {
         Files.walk(srcBasePath)
                 .filter(item -> !item.equals(srcBasePath))
                 .forEach(srcPath -> {
-                    Path destPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
-                    if (matchesAnyOfPatterns(dstBasePath.relativize(destPath).toString(), manifest.getExcludeFromProcessingRegexps())) {
-                        copyFile(srcPath, destPath);
-                    } else {
-                        processFile(srcPath, destPath, parameters);
+                    try {
+                        Path dstPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
+
+                        System.out.println("'" + srcPath + "' -> '" + dstPath + "'");
+                        File dstFile = dstPath.toFile();
+                        dstFile.getParentFile().mkdirs();
+
+                        if (srcPath.toFile().isFile()) {
+                            dstFile.createNewFile();
+                            boolean justCopy = matchesAnyOfExclusionPatterns(dstBasePath.relativize(dstPath).toString(), manifest.getExcludeFromProcessingRegexps());
+                            if (justCopy) {
+                                copyFile(srcPath, dstPath);
+                            } else {
+                                processFile(srcPath, dstPath, parameters);
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.err.println("unable to transport file to destination location: "+e.getMessage());
+                        e.printStackTrace();
                     }
                 });
     }
 
-    private boolean matchesAnyOfPatterns(String value, Set<String> patterns) {
+    private boolean matchesAnyOfExclusionPatterns(String value, Set<String> patterns) {
         if (patterns.isEmpty())
             return false;
 
@@ -77,9 +91,6 @@ public class TemplateProcessor {
 
     private void copyFile(Path source, Path dest) {
         try {
-            if (source.toFile().isDirectory()) {
-                return;
-            }
             File dstFile = dest.toFile();
             dstFile.getParentFile().mkdirs();
             dstFile.createNewFile();
@@ -92,14 +103,7 @@ public class TemplateProcessor {
 
     private void processFile(Path source, Path dest, Map<String, String> parameters) {
         try {
-            if (source.toFile().isDirectory()) {
-                return;
-            }
-            File dstFile = dest.toFile();
-            dstFile.getParentFile().mkdirs();
-            dstFile.createNewFile();
-
-            try (FileReader reader = new FileReader(source.toFile()); FileWriter writer = new FileWriter(dstFile)) {
+            try (FileReader reader = new FileReader(source.toFile()); FileWriter writer = new FileWriter(dest.toFile())) {
                 Mustache mustache = mf4Files.compile(reader, "example");
                 mustache.execute(writer, parameters);
             }
