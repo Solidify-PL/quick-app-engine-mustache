@@ -13,6 +13,7 @@ import java.util.Set;
 public class Manifest {
 
     private String name;
+    private String version;
     private String engine;
     private String description;
     @Singular

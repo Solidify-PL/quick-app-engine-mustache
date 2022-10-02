@@ -12,7 +12,7 @@
   "allDeclaredFields":true,
   "queryAllDeclaredMethods":true,
   "queryAllDeclaredConstructors":true,
-  "methods":[{"name":"<init>","parameterTypes":["java.lang.String","java.lang.String","java.lang.String","java.util.List","java.util.Set","com.rhizomind.quickapp.mustache.Parameters"] }]
+  "methods":[{"name":"<init>","parameterTypes":["java.lang.String","java.lang.String","java.lang.String","java.lang.String","java.util.List","java.util.Set","com.rhizomind.quickapp.mustache.Parameters"] }]
 },
 {
   "name":"com.rhizomind.quickapp.mustache.MustacheCli",

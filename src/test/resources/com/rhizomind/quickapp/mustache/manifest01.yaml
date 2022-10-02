@@ -1,6 +1,8 @@
 ---
 name: Maven, Java 8, Spring Boot
 description: Backend project that uses Maven, Java 8, Spring Boot
+version: 0.1
+engine: qa-engine-cra:latest
 tags:
   - backend,
   - maven,
