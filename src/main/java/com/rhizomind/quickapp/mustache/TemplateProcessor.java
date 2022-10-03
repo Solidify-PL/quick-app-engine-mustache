@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import static java.nio.file.StandardCopyOption.COPY_ATTRIBUTES;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 public class TemplateProcessor {
@@ -38,16 +39,16 @@ public class TemplateProcessor {
                     try {
                         Path dstPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
 
-                        System.out.println("'" + srcPath + "' -> '" + dstPath + "'");
                         File dstFile = dstPath.toFile();
                         dstFile.getParentFile().mkdirs();
 
                         if (srcPath.toFile().isFile()) {
                             dstFile.createNewFile();
                             boolean justCopy = matchesAnyOfExclusionPatterns(dstBasePath.relativize(dstPath).toString(), manifest.getExcludeFromProcessingRegexps());
-                            if (justCopy) {
-                                copyFile(srcPath, dstPath);
-                            } else {
+                            System.out.println("("+(justCopy?'C':'P')+") '" + srcPath + "' -> '" + dstPath + "'");
+
+                            copyFile(srcPath, dstPath);
+                            if (!justCopy) {
                                 processFile(srcPath, dstPath, parameters);
                             }
                         }
@@ -94,7 +95,7 @@ public class TemplateProcessor {
             File dstFile = dest.toFile();
             dstFile.getParentFile().mkdirs();
             dstFile.createNewFile();
-            Files.copy(source, dest, REPLACE_EXISTING);
+            Files.copy(source, dest, REPLACE_EXISTING, COPY_ATTRIBUTES);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
