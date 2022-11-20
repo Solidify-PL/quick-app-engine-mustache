@@ -31,7 +31,7 @@ genericBuildPipeline {
         install {
             dockerPush {
                 imageName 'qa/qa-engine-mustache'
-                registry 'docker-releases.internal.solidify.pl'
+                registry 'qa-dcr.rzm.account.solidify.pl'
             }
         }
 
