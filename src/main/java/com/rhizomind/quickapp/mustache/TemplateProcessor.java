@@ -32,12 +32,12 @@ public class TemplateProcessor {
         });
     }
 
-    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> parameters) throws IOException {
+    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> values) throws IOException {
         Files.walk(srcBasePath)
                 .filter(item -> !item.equals(srcBasePath))
                 .forEach(srcPath -> {
                     try {
-                        Path dstPath = calculateDstPath(srcBasePath, dstBasePath, parameters, srcPath);
+                        Path dstPath = calculateDstPath(srcBasePath, dstBasePath, values, srcPath);
 
                         File dstFile = dstPath.toFile();
                         dstFile.getParentFile().mkdirs();
@@ -47,9 +47,10 @@ public class TemplateProcessor {
                             boolean justCopy = matchesAnyOfExclusionPatterns(dstBasePath.relativize(dstPath).toString(), manifest.getExcludeFromProcessingRegexps());
                             System.out.println("("+(justCopy?'C':'P')+") '" + srcPath + "' -> '" + dstPath + "'");
 
-                            copyFile(srcPath, dstPath);
-                            if (!justCopy) {
-                                processFile(srcPath, dstPath, parameters);
+                            if (justCopy) {
+                                copyFile(srcPath, dstPath);
+                            } else {
+                                processFile(srcPath, dstPath, values);
                             }
                         }
                     } catch (Exception e) {
@@ -92,9 +93,6 @@ public class TemplateProcessor {
 
     private void copyFile(Path source, Path dest) {
         try {
-            File dstFile = dest.toFile();
-            dstFile.getParentFile().mkdirs();
-            dstFile.createNewFile();
             Files.copy(source, dest, REPLACE_EXISTING, COPY_ATTRIBUTES);
         } catch (IOException e) {
             throw new RuntimeException(e);

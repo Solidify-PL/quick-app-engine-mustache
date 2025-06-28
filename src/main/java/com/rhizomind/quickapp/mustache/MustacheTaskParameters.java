@@ -7,19 +7,20 @@ import java.util.Map;
 
 @Value
 public class MustacheTaskParameters {
-    private final File input;
-    private final boolean rewrite;
-    private final File output;
-    private final Map<String, String> parameters;
 
-    public MustacheTaskParameters(File input, boolean rewrite, File output, Map<String, String> parameters) {
+    File input;
+    boolean forceRewrite;
+    File output;
+    Map<String, String> values;
+
+    public MustacheTaskParameters(File input, boolean forceRewrite, File output, Map<String, String> values) {
         validateInput(input);
-        validateOutput(output, rewrite);
+        validateOutput(output, forceRewrite);
 
         this.input = input;
-        this.rewrite = rewrite;
+        this.forceRewrite = forceRewrite;
         this.output = output;
-        this.parameters = parameters;
+        this.values = values;
     }
 
     private void validateOutput(File output, boolean rewrite) {
@@ -29,7 +30,7 @@ public class MustacheTaskParameters {
         if (!output.isDirectory()) {
             throw new IllegalArgumentException("output is not a directory");
         }
-        if (output.list().length>0 && !rewrite) {
+        if (output.list().length > 0 && !rewrite) {
             throw new IllegalArgumentException("output directory is not empty");
         }
     }

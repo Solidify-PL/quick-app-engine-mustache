@@ -1,5 +1,6 @@
 package com.rhizomind.quickapp.mustache;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import org.junit.jupiter.api.Assertions;
@@ -14,6 +15,7 @@ class ManifestTest {
     @Test
     void testDeserialization() throws IOException {
         Manifest manifest = new ObjectMapper(new YAMLFactory())
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .readValue(getClass().getResource("./manifest01.yaml"), Manifest.class);
 
         Assertions.assertEquals(

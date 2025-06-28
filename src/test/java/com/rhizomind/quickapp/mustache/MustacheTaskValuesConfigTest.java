@@ -10,7 +10,7 @@ import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class MustacheTaskParametersTest {
+class MustacheTaskValuesConfigTest {
 
     @Test
     void shouldAcceptParamtersGivenInputExistsAndOutputIsEmptyDir() throws IOException {

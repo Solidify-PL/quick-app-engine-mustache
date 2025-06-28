@@ -14,17 +14,18 @@ public class Manifest {
 
     private String name;
     private String version;
-    private String engine;
     private String description;
     @Singular
     private List<String> tags;
+    private String engine;
+    private ValuesConfig values;
     @Singular
     private Set<String> excludeFromProcessingRegexps;
-    private Parameters parameters;
+
 
     public Manifest() {
         tags = new ArrayList<>();
         excludeFromProcessingRegexps = new HashSet<>();
-        parameters = new Parameters();
+        values = new ValuesConfig();
     }
 }
