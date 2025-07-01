@@ -1,8 +1,8 @@
 package com.rhizomind.quickapp.mustache;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static java.nio.file.Files.createTempDirectory;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -12,10 +12,10 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-
-import static java.nio.file.Files.createTempDirectory;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class TemplateProcessorTest {
 
@@ -40,26 +40,23 @@ public class TemplateProcessorTest {
         firstLevelDir.toFile().mkdirs();
         firstLevelDir2.toFile().mkdirs();
 
-
         firstLevelFile = createFile(inputDirectory.toFile(), "1st-level-file", null);
-        firstLevelFile2 = createFile(inputDirectory.toFile(), "test2-unprocessed.txt", "123-{{parameter}}-456".getBytes());
+        firstLevelFile2 = createFile(inputDirectory.toFile(), "test2-unprocessed.txt",
+                "123-{{parameter}}-456".getBytes());
         secondLevelFile = createFile(firstLevelDir.toFile(), "2nd-level-file", null);
-        secondLevelFile2 = createFile(firstLevelDir2.toFile(), "test.txt", "123-{{parameter}}-456".getBytes());
+        secondLevelFile2 = createFile(firstLevelDir2.toFile(), "test.txt",
+                "123-{{parameter}}-456".getBytes());
 
         parameters = new HashMap<>();
         parameters.put("parameter", "com.rhizomind.qa");
 
         outputDirectory = createTempDirectory("mustache-output");
 
-        templateProcessor = new TemplateProcessor(
-                Manifest.builder()
-                        .excludeFromProcessingRegexp(".*unprocessed.*")
-                        .build()
-        );
+        templateProcessor = new TemplateProcessor();
     }
 
     @AfterEach
-    public void afterAll(){
+    public void afterAll() {
         deleteDirectory(inputDirectory.toFile());
         deleteDirectory(outputDirectory.toFile());
     }
@@ -68,21 +65,24 @@ public class TemplateProcessorTest {
     public void shouldCopyLevel1Files() throws IOException {
         var outputDirectory = createTempDirectory("mustache-output");
 
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters,
+                Set.of(".*unprocessed.*"));
 
         assertTrue(new File(outputDirectory.toFile(), firstLevelFile.toFile().getName()).exists());
     }
 
     @Test
     public void shouldCopyLevel2Files() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters,
+                Set.of(".*unprocessed.*"));
 
         assertTrue(new File(firstLevelDir.toFile(), secondLevelFile.toFile().getName()).exists());
     }
 
     @Test
     public void shouldCopyParameterizedPath() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters,
+                Set.of(".*unprocessed.*"));
 
         File file = new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt");
 
@@ -92,11 +92,13 @@ public class TemplateProcessorTest {
 
     @Test
     public void shouldProcessTemplatedFiles() throws IOException {
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters,
+                Set.of(".*unprocessed.*"));
 
         assertEquals(
                 "123-com.rhizomind.qa-456",
-                Files.readString(new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt").toPath())
+                Files.readString(
+                        new File(outputDirectory.toFile() + "/com/rhizomind/qa/test.txt").toPath())
         );
     }
 
@@ -104,11 +106,13 @@ public class TemplateProcessorTest {
     void shouldExcludeFileFromProcessingBasedOnRegex() throws IOException {
         HashSet<String> result = new HashSet<>();
         result.add("test2-unprocessed\\.txt");
-        templateProcessor.execute(inputDirectory, outputDirectory, parameters);
+        templateProcessor.execute(inputDirectory, outputDirectory, parameters,
+                Set.of(".*unprocessed.*"));
 
         assertEquals(
                 "123-{{parameter}}-456",
-                Files.readString(new File(outputDirectory.toFile() + "/test2-unprocessed.txt").toPath())
+                Files.readString(
+                        new File(outputDirectory.toFile() + "/test2-unprocessed.txt").toPath())
         );
     }
 

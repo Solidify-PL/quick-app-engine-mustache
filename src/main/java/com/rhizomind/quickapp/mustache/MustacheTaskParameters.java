@@ -1,9 +1,8 @@
 package com.rhizomind.quickapp.mustache;
 
-import lombok.Value;
-
 import java.io.File;
 import java.util.Map;
+import lombok.Value;
 
 @Value
 public class MustacheTaskParameters {
@@ -13,14 +12,15 @@ public class MustacheTaskParameters {
     File output;
     Map<String, String> values;
 
-    public MustacheTaskParameters(File input, boolean forceRewrite, File output, Map<String, String> values) {
+    public MustacheTaskParameters(File input, boolean forceRewrite, File output,
+            Map<String, String> values) {
         validateInput(input);
         validateOutput(output, forceRewrite);
 
         this.input = input;
+        this.values = values;
         this.forceRewrite = forceRewrite;
         this.output = output;
-        this.values = values;
     }
 
     private void validateOutput(File output, boolean rewrite) {

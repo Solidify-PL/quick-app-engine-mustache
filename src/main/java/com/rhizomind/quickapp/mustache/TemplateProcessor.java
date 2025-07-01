@@ -17,11 +17,9 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 public class TemplateProcessor {
 
     private final DefaultMustacheFactory mf4Paths = new DefaultMustacheFactory();
-    private final Manifest manifest;
     private final DefaultMustacheFactory mf4Files = new DefaultMustacheFactory();
 
-    public TemplateProcessor(Manifest manifest) {
-        this.manifest = manifest;
+    public TemplateProcessor() {
         this.mf4Paths.setObjectHandler(new ReflectionObjectHandler() {
 
             @Override
@@ -32,7 +30,7 @@ public class TemplateProcessor {
         });
     }
 
-    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> values) throws IOException {
+    public  void execute(Path srcBasePath, Path dstBasePath, Map<String, String> values, Set<String> excludeFromProcessingRegexps) throws IOException {
         Files.walk(srcBasePath)
                 .filter(item -> !item.equals(srcBasePath))
                 .forEach(srcPath -> {
@@ -44,7 +42,7 @@ public class TemplateProcessor {
 
                         if (srcPath.toFile().isFile()) {
                             dstFile.createNewFile();
-                            boolean justCopy = matchesAnyOfExclusionPatterns(dstBasePath.relativize(dstPath).toString(), manifest.getExcludeFromProcessingRegexps());
+                            boolean justCopy = matchesAnyOfExclusionPatterns(dstBasePath.relativize(dstPath).toString(), excludeFromProcessingRegexps);
                             System.out.println("("+(justCopy?'C':'P')+") '" + srcPath + "' -> '" + dstPath + "'");
 
                             if (justCopy) {

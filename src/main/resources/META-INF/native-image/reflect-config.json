@@ -18,61 +18,6 @@
     ]
   },
   {
-    "name": "com.rhizomind.quickapp.mustache.Manifest",
-    "allDeclaredFields": true,
-    "queryAllDeclaredMethods": true,
-    "queryAllDeclaredConstructors": true,
-    "methods": [
-      {
-        "name": "<init>",
-        "parameterTypes": [
-          "java.lang.String",
-          "java.lang.String",
-          "java.lang.String",
-          "java.util.List",
-          "java.lang.String",
-          "com.rhizomind.quickapp.mustache.ValuesConfig",
-          "java.util.Set"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "com.rhizomind.quickapp.mustache.MustacheCli",
-    "allDeclaredFields": true,
-    "queryAllDeclaredMethods": true
-  },
-  {
-    "name": "com.rhizomind.quickapp.mustache.ValuesConfig",
-    "allDeclaredFields": true,
-    "queryAllDeclaredMethods": true,
-    "queryAllDeclaredConstructors": true,
-    "methods": [
-      {
-        "name": "<init>",
-        "parameterTypes": []
-      },
-      {
-        "name": "setDefaults",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
-      },
-      {
-        "name": "setSchema",
-        "parameterTypes": [
-          "java.lang.String"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "com.rhizomind.quickapp.mustache.ManifestVariableValue",
-    "allDeclaredFields": true,
-    "queryAllDeclaredMethods": true,
-    "queryAllDeclaredConstructors": true
-  },
-  {
     "name": "com.rhizomind.quickapp.mustache.MustacheCli",
     "allDeclaredFields": true,
     "queryAllDeclaredMethods": true
