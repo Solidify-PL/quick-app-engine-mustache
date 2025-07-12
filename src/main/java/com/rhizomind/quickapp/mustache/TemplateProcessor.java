@@ -100,6 +100,7 @@ public class TemplateProcessor {
 
     private void processFile(Path source, Path dest, Map<String, String> parameters) {
         try {
+            Files.copy(source, dest, REPLACE_EXISTING, COPY_ATTRIBUTES);
             try (FileReader reader = new FileReader(source.toFile()); FileWriter writer = new FileWriter(dest.toFile())) {
                 Mustache mustache = mf4Files.compile(reader, "example");
                 mustache.execute(writer, parameters);
