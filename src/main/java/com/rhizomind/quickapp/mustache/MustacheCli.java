@@ -3,6 +3,10 @@ package com.rhizomind.quickapp.mustache;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
@@ -10,9 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import picocli.CommandLine;
-import picocli.CommandLine.Command;
-import picocli.CommandLine.Option;
 
 @Command(
         name = "mustache-cli",
@@ -54,6 +55,17 @@ public class MustacheCli implements Callable<Integer> {
             }
         } else {
             outputDir.mkdirs();
+        }
+        if (valuesFile.exists()) {
+            if (!valuesFile.isFile()) {
+                throw new IllegalArgumentException(
+                        "values file '" + valuesFile.getAbsolutePath()
+                                + "' is not a file");
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "values file '" + valuesFile.getAbsolutePath()
+                            + "' does not exist");
         }
 
         var values = merge(extraArgs, loadMapParameters(this.valuesFile));
