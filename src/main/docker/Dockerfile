@@ -1,4 +1,4 @@
-FROM gcr.io/distroless/static-debian11:debug
+FROM ubuntu:latest
 
 COPY mustache-cli /var/lib/qa/bin/mustache-cli
 
